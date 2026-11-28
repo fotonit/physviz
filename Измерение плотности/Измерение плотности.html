@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Виртуальная лабораторная: измерение объёма тела неправильной формы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3efe7; --paper:#fdfbf6; --ink:#181b21; --mut:#5c6470;
+  --acc:#0d6b5f; --acc2:#e0642f; --liq:#3b82c4; --liq2:#8fc1e8;
+  --line:#d9d3c6; --bad:#b23b2e; --good:#177a4c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:400 16px/1.6 "Manrope",system-ui,sans-serif}
+.mono{font-family:"IBM Plex Mono",monospace}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px 60px}
+header.hero{background:var(--ink);color:#f6f2ea;padding:34px 0 30px;margin-bottom:28px}
+.hero .wrap{padding-bottom:0}
+.kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#a8b3a0;margin:0 0 8px}
+h1{font-size:clamp(24px,3.4vw,36px);font-weight:800;line-height:1.15;margin:0 0 10px}
+.hero p{color:#cfd4cd;max-width:760px;margin:0}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.chip{border:1px solid #4a5058;border-radius:999px;padding:4px 14px;font-size:13px;color:#dfe3da}
+section{background:var(--paper);border:1px solid var(--line);border-radius:14px;
+  box-shadow:4px 4px 0 rgba(24,27,33,.06);padding:26px 28px;margin:0 0 26px}
+h2{font-size:21px;font-weight:800;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+h2 .num{background:var(--acc);color:#fff;border-radius:8px;font-size:14px;
+  min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center}
+h3{font-size:16px;margin:18px 0 8px}
+ul,ol{margin:8px 0;padding-left:22px}
+li{margin:5px 0}
+.warn{border-left:4px solid var(--acc2);background:#fbf1e8;padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+.formula{background:#eef4f2;border:1px dashed var(--acc);border-radius:10px;text-align:center;
+  padding:14px;font-size:20px;margin:14px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.lab{display:grid;grid-template-columns:260px 330px 1fr;gap:22px;align-items:start}
+@media(max-width:960px){.lab{grid-template-columns:1fr}}
+.panel{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}
+.panel h4{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.items{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:10px;
+  padding:8px 10px;cursor:pointer;background:var(--paper);transition:.15s;font-size:14px;text-align:left}
+.item:hover{border-color:var(--acc)}
+.item.sel{border-color:var(--acc);background:#e9f3f0;box-shadow:2px 2px 0 rgba(13,107,95,.15)}
+.item svg{flex:0 0 34px}
+.item .tv{display:none;font-size:11px;color:#8b8577}
+body.answerkey .item .tv{display:block}
+.gaugewrap{display:flex;align-items:center;gap:12px}
+input[type=range]{flex:1;accent-color:var(--acc)}
+.btn{font:600 14px "Manrope",sans-serif;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;
+  background:var(--acc);color:#fff;transition:.15s;box-shadow:2px 2px 0 rgba(24,27,33,.18)}
+.btn:hover{filter:brightness(1.1)}
+.btn:disabled{background:#b9b4a8;box-shadow:none;cursor:not-allowed;filter:none}
+.btn.alt{background:var(--acc2)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.readouts{display:flex;gap:10px;margin-top:14px}
+.ro{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--paper)}
+.ro small{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.ro b{font-size:20px}
+.ro input{width:88px;font:600 19px "IBM Plex Mono",monospace;border:1.5px solid var(--acc);
+  border-radius:6px;padding:2px 6px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:center}
+th{background:#ece7db;font-weight:600}
+td.l{text-align:left}
+#msgs{min-height:24px;margin-top:10px;font-size:14px}
+#msgs .ok{color:var(--good)} #msgs .err{color:var(--bad)}
+.eqrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:16px;margin:10px 0;font-weight:600}
+.eqrow input{width:78px;font:600 16px "IBM Plex Mono",monospace;padding:5px 8px;
+  border:1.5px solid var(--acc);border-radius:8px;background:#fff}
+.eqrow .hint{font-weight:400}
+.sep{border:0;border-top:1px dashed var(--line);margin:12px 0}
+.skey{cursor:pointer}
+.skey:active rect{fill:#dfe6ea}
+.keys{margin:10px 0 0;padding-left:17px;font-size:12.5px;color:var(--mut);line-height:1.45}
+.keys li{margin:4px 0} .keys b{color:var(--ink)}
+.keys .src{font-size:11.5px;opacity:.8}
+.concl{white-space:pre-wrap;background:#eef4f2;border-left:4px solid var(--acc);
+  border-radius:0 10px 10px 0;padding:14px 16px;font-size:15px;min-height:60px}
+.ege{margin-top:20px;border-top:1px dashed var(--line);padding-top:16px}
+.fmtd{font:600 13px/1.7 "IBM Plex Mono",monospace;margin-top:6px;min-height:3.4em;white-space:pre-line;color:var(--acc)}
+.fmtd.badrec{color:var(--bad)}
+.scalehint{font-size:13px;color:var(--mut)}
+.fs12{font-size:12px!important}
+footer{color:var(--mut);font-size:13px;text-align:center}
+.hint{font-size:13px;color:var(--mut)}
+svg .glass{fill:#eaf3fa;stroke:#6c7a86;stroke-width:2.5}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Физика · 7 класс · Виртуальная лабораторная работа №4</p>
+    <h1>Измерение объёма тела неправильной формы</h1>
+    <p>Освойте метод вытеснения жидкости: измерьте объём тела мензуркой, массу — электронными весами
+       (как на ОГЭ) и вычислите плотность вещества — прямо в браузере.</p>
+    <div class="meta">
+      <span class="chip">~30 минут</span>
+      <span class="chip">мензурка, вода, тела, игла</span>
+      <span class="chip">цена деления: 2 мл</span>
+      <span class="chip">автопроверка отчёта</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section id="theory">
+  <h2><span class="num">1</span>Теория: метод вытеснения</h2>
+  <div class="grid2">
+    <div>
+      <p>Объём тела правильной формы можно вычислить по формулам (куб, шар, цилиндр).
+      Но камень, гвоздь или картофелина не имеют простой геометрии. Для них используется
+      <b>объёмный метод</b>:</p>
+      <ol>
+        <li>В мензурку наливают воду и записывают её объём <span class="mono">V₁</span>.</li>
+        <li>Тело <b>на нити медленно</b> полностью погружают в воду — уровень поднимается.</li>
+        <li>Записывают новый объём <span class="mono">V₂</span>.</li>
+        <li>Объём тела равен объёму вытесненной воды.</li>
+      </ol>
+      <div class="formula mono">V = V₂ − V₁&nbsp;&nbsp;&nbsp;ρ = m / V</div>
+      <p class="hint">1 мл = 1 см³; массу измеряют электронными весами (разрешение 0,01 г —
+      как на ОГЭ); плотность тела неправильной формы: ρ = m/(V₂ − V₁).</p>
+    </div>
+    <div>
+      <h3>Правила снятия показаний</h3>
+      <ul>
+        <li>Мензурку держат вертикально на уровне глаз.</li>
+        <li>Вода у стенок образует <b>мениск</b> — вогнутую поверхность. Отсчёт ведут
+            по <b>нижнему краю мениска</b>.</li>
+        <li>Определи цену деления: <span class="mono">цена = (a−b)/n</span>, где a и b —
+            соседние подписанные штрихи, n — число промежутков между ними.</li>
+        <li>Тело должно быть <b>полностью погружено</b>, а на нём не должно быть
+            прилипших пузырьков воздуха — они завышают результат.</li>
+        <li>Тело опускают в мензурку <b>на нити (шнурке)</b>, плавно, не бросая: упавший
+            камень разбивает тонкостенное стекло, а вода выплёскивается — измерение срывается.</li>
+      </ul>
+      <div class="warn"><b>Если тело плавает</b> (пробка, дерево, пластик), его прижимают
+      иглой или тонкой спицей: объём иглы ничтожно мал и им пренебрегают.
+      Другой вариант — измерять объём вместе с утяжелителем, а его вклад затем вычесть.</div>
+    </div>
+  </div>
+
+  <div class="ege">
+    <h3>Запись результата по требованиям ЕГЭ и ОГЭ</h3>
+    <div class="grid2">
+      <div>
+        <ol>
+          <li><b>Погрешность прямого измерения</b> в ЕГЭ/ОГЭ принимают равной <b>цене деления</b>
+              прибора, если в тексте задачи не сказано иначе:
+              <span class="mono">ΔX = 2 мл</span> (наша мензурка).</li>
+          <li>Результат записывают так:
+              <span class="mono">X = (X ± ΔX)</span> единицы.&nbsp;
+              Например&nbsp; <span class="mono">V₂ = (84 ± 2) мл</span>.</li>
+          <li>Объём тела — <b>косвенное</b> измерение V = V₂ − V₁, погрешность ищут
+              через относительные:
+              <span class="mono">ε(V) = (ΔV₁/V₁ + ΔV₂/V₂) · 100%</span>.</li>
+          <li><span class="mono">ΔV = ε(V) · V / 100%</span>; ΔV <b>округляют до одной значащей
+              цифры</b> (обычно вверх), а значение V — до того же разряда.</li>
+          <li>Плотность — тоже косвенное измерение: <span class="mono">ρ = m / V</span>,
+              <span class="mono">ε(ρ) = Δm/m · 100% + ε(V)</span>; по ρ опознают вещество
+              по таблице плотностей.</li>
+        </ol>
+      </div>
+      <div>
+        <div class="formula mono" style="font-size:17px">V = (24 ± 2) см³,&nbsp; ε(V) ≈ 6%</div>
+        <p class="hint">Пример расчёта: V₁ = 60 мл, V₂ = 84 мл, ΔX = 2 мл.
+        ε(V) = (2/60 + 2/84)·100% ≈ 5,7%; ΔV = 24·0,057 ≈ 1,4 → округляем до 2.
+        В бланке ЕГЭ ответ записывается без скобок и пробелов: <b class="mono">24±2</b>.</p>
+        <div class="warn" style="margin-top:10px"><b>Проверка правдоподобия:</b> погрешность
+        не должна быть больше значения величины; если получилось «8 ± 12» — в вычислениях ошибка.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="practice">
+  <h2><span class="num">2</span>Интерактивная лабораторная установка</h2>
+  <p>Порядок действий: <b>1)</b> выберите тело и <b>взвесьте его</b> на электронных весах,
+     запишите массу в формате <span class="mono">m = (значение ± Δm)</span>, где Δm = 0,01 г —
+     разрешение весов; <b>2)</b> уберите тело с весов, налейте воду ползунком и запишите
+     <span class="mono">V₁ = (… ± 2) мл</span>; <b>3)</b> <b>медленно опустите тело на нити</b>
+     в мензурку (кнопка «Бросить» — так делать нельзя, но посмотрите, что будет);
+     <b>4)</b> запишите <span class="mono">V₂</span>, получите плотность и опознайте вещество;
+     <b>5)</b> сохраните измерение в отчёт.</p>
+  <div class="lab">
+    <div class="panel">
+      <h4>Тела на столе</h4>
+      <div class="items" id="items"></div>
+      <div class="btnrow">
+        <button class="btn" id="btnLower" disabled>Опустить тело на нити</button>
+        <button class="btn alt" id="btnThrow" disabled title="Так делать нельзя!">Бросить в мензурку</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn alt" id="btnPress" style="display:none">Погрузить целиком иглой</button>
+        <button class="btn ghost" id="btnReset">Слить воду, убрать тело</button>
+      </div>
+      <p class="hint" id="floatHint" style="display:none">⚠ Тело плавает: часть над водой.
+      Его объём ещё нельзя измерить — воспользуйтесь иглой.</p>
+    </div>
+
+    <div class="panel" style="text-align:center">
+      <h4>Мензурка 150 мл</h4>
+      <svg id="grad" viewBox="0 0 260 490" width="100%" style="max-width:270px"></svg>
+      <div class="gaugewrap" style="margin-top:10px">
+        <span class="mono">V₁</span>
+        <input type="range" id="pour" min="40" max="100" step="2" value="60" title="Налить воду">
+        <span id="pourLbl" class="mono">60 мл</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h4>Электронные весы · d = 0,01 г</h4>
+        <svg id="scale" viewBox="0 0 300 214" width="100%" style="max-width:300px"></svg>
+        <div class="btnrow" style="margin-top:6px">
+          <button class="btn ghost" id="btnPan">Положить тело на весы</button>
+        </div>
+        <ul class="keys">
+          <li><b>ON/OFF</b> — включить/выключить. При включении — самодиагностика («888.88») и установка нуля.</li>
+          <li><b>TARE</b> — взвешивание нетто: текущая нагрузка на чаше принимается за ноль. Если нажать с телом на чаше, дисплей обнулится, а при снятии тела покажет отрицательное значение −m. С пустой чашей — просто подтверждает ноль.</li>
+          <li><b>UNITS</b> — переключение единиц: г → oz → ct → lb. Перед записью в отчёт убедитесь, что на дисплее «г»!</li>
+          <li><b>LIGHT</b> — подсветка дисплея, на точность не влияет.</li>
+          <li><b>PCS</b> — режим штучного счёта: весы по массе «образца» считают число одинаковых деталей (в этой работе не используется).</li>
+          <li class="src">Назначение кнопок — по руководствам по эксплуатации электронных весов типа SF-400 / DPS-20 (sameto.com.ua, mobilradio.ru).</li>
+        </ul>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <h4>Увеличение мениска</h4>
+        <svg id="zoom" viewBox="0 0 240 190" width="100%" style="max-height:190px"></svg>
+        <p class="hint" style="margin:6px 0 0">Отсчёт ведут по нижнему краю мениска (красная пунктирная линия).</p>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <h4>Ваши показания — запись вида «(значение ± погрешность)»</h4>
+        <div class="eqrow"><span class="mono">m = (</span><input id="inM" inputmode="decimal" placeholder="?"><span class="mono"> ± </span><input id="inDM" inputmode="decimal" placeholder="?"><span class="mono">) г</span><span class="hint">— с электронных весов</span></div>
+        <div class="eqrow"><span class="mono">V₁ = (</span><input id="inV1" inputmode="decimal" placeholder="?"><span class="mono"> ± </span><input id="inD1" inputmode="decimal" placeholder="?"><span class="mono">) мл</span><span class="hint">— до погружения</span></div>
+        <div class="eqrow"><span class="mono">V₂ = (</span><input id="inV2" inputmode="decimal" placeholder="?"><span class="mono"> ± </span><input id="inD2" inputmode="decimal" placeholder="?"><span class="mono">) мл</span><span class="hint">— после погружения</span></div>
+        <div class="eqrow"><span class="mono">V = V₂ − V₁ = <b id="calcV">—</b> см³</span></div>
+        <hr class="sep">
+        <div class="scalehint">Мензурка 0–150 мл, цена деления <b>2 мл</b></div>
+        <div class="fmtd" id="fmt">Впишите показания и погрешности…</div>
+        <p class="hint" style="margin:4px 0 0">В ЕГЭ/ОГЭ абсолютную погрешность прямого измерения
+        принимают равной цене деления: ΔV₁ = ΔV₂ = <b class="mono">2 мл</b>;
+        для объёма ε(V) = (ΔV₁/V₁ + ΔV₂/V₂)·100%, ΔV = ε(V)·V — округлить до одной значащей.</p>
+        <div class="btnrow">
+          <button class="btn" id="btnSave" disabled>Сохранить в отчёт</button>
+        </div>
+        <div id="msgs"></div>
+      </div>
+      <div class="btnrow" style="margin-top:12px">
+        <button class="btn ghost" id="btnKey">Режим ответов (для преподавателя)</button>
+        <span class="hint">— показывает истинные объёмы тел и подсказывает уровень воды.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="report">
+  <h2><span class="num">3</span>Отчёт о проделанной работе</h2>
+  <table>
+    <thead><tr>
+      <th>№</th><th class="l">Тело</th><th>V₁, мл</th><th>V₂, мл</th><th>V = V₂−V₁, см³</th>
+      <th style="min-width:195px">Запись по ЕГЭ</th>
+      <th>Истинный V</th><th>|ΔV|, см³</th><th>ε отсчёта, %</th>
+      <th>m, г</th><th style="min-width:215px">ρ: запись и опознание</th><th></th>
+    </tr></thead>
+    <tbody id="rtab"></tbody>
+  </table>
+  <p class="hint" id="rempty">Пока пусто. Выполните измерения во вкладке установки и нажмите «Сохранить в отчёт».</p>
+  <div class="btnrow"><button class="btn ghost" id="btnClear">Очистить отчёт</button></div>
+</section>
+
+<section id="concl">
+  <h2><span class="num">4</span>Вывод (формируется автоматически)</h2>
+  <div class="concl" id="conclBox">Сделайте хотя бы одно измерение — здесь появится вывод о точности объёмного метода.</div>
+</section>
+
+<footer>Виртуальная лабораторная по физике · метод вытеснения жидкости · 2026</footer>
+</div>
+
+<script>
+"use strict";
+/* ================= ДАННЫЕ ================= */
+const OBJECTS = [
+  {id:"kamen", name:"Камень (гранит)", v:24, rho:2.6, sinks:true,  size:52, color:"#8a8078",
+   icon:'<circle cx="17" cy="18" r="12" fill="#8a8078"/><circle cx="12" cy="14" r="4" fill="#a49a90"/>'},
+  {id:"kluch", name:"Стальной ключ", v:8, rho:7.8, sinks:true, size:56, color:"#9aa4ae",
+   icon:'<circle cx="10" cy="17" r="7" fill="none" stroke="#9aa4ae" stroke-width="4"/><rect x="15" y="15" width="16" height="4.5" rx="2" fill="#9aa4ae"/>'},
+  {id:"sharik", name:"Стеклянный шарик", v:12, rho:2.5, sinks:true, size:40, color:"#7fb2d9",
+   icon:'<circle cx="17" cy="17" r="11" fill="#7fb2d9" opacity=".85"/><circle cx="13" cy="13" r="3" fill="#fff"/>'},
+  {id:"bryuso", name:"Деревянный брусок", v:18, rho:0.64, sinks:false, sub:0.64, size:46, color:"#c89a5b",
+   icon:'<rect x="5" y="9" width="24" height="16" rx="3" fill="#c89a5b"/><line x1="8" y1="14" x2="26" y2="14" stroke="#a87c42"/><line x1="8" y1="19" x2="26" y2="19" stroke="#a87c42"/>'},
+  {id:"kartofel", name:"Картофелина", v:46, rho:1.1, sinks:true, size:70, color:"#b98d54",
+   icon:'<ellipse cx="17" cy="17" rx="13" ry="9.5" fill="#b98d54"/><circle cx="12" cy="14" r="1" fill="#7c5a2e"/><circle cx="20" cy="19" r="1" fill="#7c5a2e"/>'},
+];
+const SUBSTANCES = [["гранит",2.6],["сталь",7.8],["стекло",2.5],["берёза (древесина)",0.64],["картофель",1.09],["вода",1.0]];
+const РАЗРЕШ_ВЕСОВ = 0.01; // г — разрешение карманных электронных весов (d = 0,01 г)
+
+/* ================= ГЕОМЕТРИЯ МЕНЗУРКИ ================= */
+const Y0=428, Y150=70, PPML=(Y0-Y150)/150;       // пикселей на 1 мл
+const XL=76, XR=184, XC=(XL+XR)/2;
+const yFor = v => Y0 - v*PPML;
+
+/* ================= СОСТОЯНИЕ ================= */
+const st = {water:60, v1:null, obj:null, dropped:false, pressed:false, broken:false, mode:null, objY:null, onScale:false, sc:{on:false, light:true, unit:0, tare:0, pcs:false, sample:null, testUntil:0}};
+let anim = null;
+const $ = s => document.querySelector(s);
+const pf = s => parseFloat(($(s).value||"").replace(",", "."));
+
+/* ================= ПОСТРОЕНИЕ МЕНЗУРКИ ================= */
+function buildGrad(){
+  let ticks="";
+  for(let v=0; v<=150; v+=2){
+    const y=yFor(v), big=(v%10===0), mid=(v%5===0);
+    const len = big?24:(mid?16:10);
+    ticks += `<line x1="${XL}" y1="${y}" x2="${XL+len}" y2="${y}" stroke="#41505e" stroke-width="${big?1.6:0.9}"/>`;
+    if(big) ticks += `<text x="${XL+len+4}" y="${y+3.5}" font-size="10.5" fill="#41505e" font-family="IBM Plex Mono">${v}</text>`;
+  }
+  $("#grad").innerHTML = `
+  <defs><clipPath id="cyl"><rect x="${XL}" y="50" width="${XR-XL}" height="${Y0-50}" rx="10"/></clipPath></defs>
+  <ellipse id="puddle" cx="126" cy="464" rx="16" ry="3.5" fill="#3b82c4" opacity="0.45" style="display:none"/>
+  <ellipse cx="130" cy="452" rx="52" ry="10" fill="#dfe7ee" stroke="#6c7a86" stroke-width="2.5"/>
+  <rect x="108" y="426" width="44" height="20" fill="#dfe7ee" stroke="#6c7a86" stroke-width="2.5"/>
+  ${ticks}
+  <g clip-path="url(#cyl)">
+    <path id="water" d="" fill="#3b82c4" fill-opacity="0.55" stroke="#2a6ba6" stroke-width="1.5"/>
+    <path id="waterHi" d="" fill="none" stroke="#e9f4fd" stroke-width="2.5" opacity="0.7"/>
+    <g id="objG" style="display:none"></g>
+  </g>
+  <line id="keyLine" x1="${XL}" y1="0" x2="${XR}" y2="0" stroke="#c0392b" stroke-width="1.4" stroke-dasharray="5 4" style="display:none"/>
+  <text id="keyLbl" x="${XR+3}" y="0" font-size="11" fill="#c0392b" font-family="IBM Plex Mono" style="display:none"></text>
+  <path d="M70 56 Q58 46 64 36" fill="none" stroke="#6c7a86" stroke-width="2.5"/>
+  <rect x="70" y="42" width="120" height="${Y0-42+2}" rx="14" fill="#eaf3fa" fill-opacity="0.25" stroke="#6c7a86" stroke-width="2.5"/>
+  <path d="M70 52 Q60 46 66 38 L76 42 Z" fill="#eaf3fa" stroke="#6c7a86" stroke-width="2"/>
+  <line id="thread" x1="212" y1="10" x2="${XC}" y2="150" stroke="#8a5a2b" stroke-width="1.8" style="display:none"/>
+  <g id="cracks" style="display:none" stroke="#37474f" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M92 414 L101 428 L94 441 M101 428 L116 433 M169 411 L159 426 L171 441 M159 426 L147 436 M124 428 L131 438"/>
+  </g>
+  <path id="drip" d="M95 431 q-3 12 0 25" stroke="#3b82c4" stroke-width="2.8" fill="none" stroke-linecap="round" style="display:none"/>
+  `;
+  st.waterPath=$("#water"); st.waterHi=$("#waterHi"); st.objG=$("#objG");
+  st.keyLine=$("#keyLine"); st.keyLbl=$("#keyLbl"); st.thread=$("#thread");
+}
+
+/* ============ ЭЛЕКТРОННЫЕ ВЕСЫ (карманные, тип SF-400) ============ */
+const UNITS = [
+  {sym:"г",   m:1,          d:2},
+  {sym:"oz",  m:0.0352740,  d:3},
+  {sym:"ct",  m:5,          d:2},
+  {sym:"lb",  m:0.00220462, d:4},
+];
+function massOf(o){ return +(o.rho*o.v).toFixed(2); }
+function gross(){ return (st.onScale && st.obj) ? massOf(st.obj) : 0; }
+function net(){ return gross() - st.sc.tare; }
+function buildScale(){
+  $("#scale").innerHTML = `
+  <path d="M10 58 L56 66 L56 152 L10 160 Z" fill="#eaf6fb" fill-opacity="0.55" stroke="#9fb8c4" stroke-width="2"/>
+  <path d="M14 62 L52 69 L52 149 L14 156 Z" fill="none" stroke="#c2d9e4" stroke-width="1.2"/>
+  <circle cx="56" cy="74" r="3" fill="#8b949c"/><circle cx="56" cy="144" r="3" fill="#8b949c"/>
+  <rect x="56" y="52" width="200" height="140" rx="12" fill="#ccd2d8" stroke="#7f878f" stroke-width="2.5"/>
+  <circle cx="66" cy="62" r="2.2" fill="#9aa2a9"/><circle cx="246" cy="62" r="2.2" fill="#9aa2a9"/>
+  <circle cx="66" cy="182" r="2.2" fill="#9aa2a9"/><circle cx="246" cy="182" r="2.2" fill="#9aa2a9"/>
+  <rect x="78" y="60" width="156" height="44" rx="8" fill="#d8d2c2" stroke="#8f8778" stroke-width="2"/>
+  <line x1="86" y1="70" x2="226" y2="70" stroke="#c4bda9" stroke-width="1"/>
+  <line x1="86" y1="82" x2="226" y2="82" stroke="#c4bda9" stroke-width="1"/>
+  <line x1="86" y1="94" x2="226" y2="94" stroke="#c4bda9" stroke-width="1"/>
+  <rect id="scrBg" x="78" y="112" width="156" height="34" rx="4" fill="#2f9bde" stroke="#1f6f9e" stroke-width="2"/>
+  <text id="scrTxt" x="196" y="136" text-anchor="end" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="20" fill="#0e2430">0.00</text>
+  <text id="scrUnit" x="201" y="136" font-family="IBM Plex Mono, monospace" font-size="12" fill="#0e2430">г</text>
+  <text id="scrMode" x="85" y="124" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="#0e2430" opacity="0.75"></text>
+  <g data-key="pcs" class="skey"><rect x="78" y="154" width="42" height="15" rx="4" fill="#f3f5f7" stroke="#8b949c"/><text x="99" y="164.6" text-anchor="middle" font-size="8.6" font-weight="700" fill="#181b21">PCS</text></g>
+  <g data-key="tare" class="skey"><rect x="180" y="154" width="42" height="15" rx="4" fill="#f3f5f7" stroke="#8b949c"/><text x="201" y="164.6" text-anchor="middle" font-size="8.6" font-weight="700" fill="#181b21">TARE</text></g>
+  <g data-key="on" class="skey"><rect x="122" y="150" width="56" height="24" rx="6" fill="#f3f5f7" stroke="#8b949c" stroke-width="1.5"/><text x="150" y="164.8" text-anchor="middle" font-size="9" font-weight="700" fill="#181b21">ON/OFF</text></g>
+  <g data-key="units" class="skey"><rect x="78" y="172" width="42" height="15" rx="4" fill="#f3f5f7" stroke="#8b949c"/><text x="99" y="182.6" text-anchor="middle" font-size="7.6" font-weight="700" fill="#181b21">UNITS</text></g>
+  <g data-key="light" class="skey"><rect x="180" y="172" width="42" height="15" rx="4" fill="#f3f5f7" stroke="#8b949c"/><text x="201" y="182.6" text-anchor="middle" font-size="8.6" font-weight="700" fill="#181b21">LIGHT</text></g>
+  <g id="panObj" style="display:none"></g>
+  <text x="156" y="205" text-anchor="middle" font-size="9.5" font-family="IBM Plex Mono" fill="#8b8577">Max 200 g · d = 0,01 г (по инструкции, SF-400)</text>`;
+  $("#scale").addEventListener("click", e=>{
+    const k = e.target.closest ? e.target.closest("[data-key]") : null;
+    if(k) pressKey(k.dataset.key);
+  });
+  updScale();
+}
+function scMsg(t,cls){ $("#msgs") && msg(t,cls); }
+function pressKey(k){
+  if(!st.sc.on && k!=="on"){
+    updScale();
+    return msg("Весы выключены. Нажмите ON/OFF — так делают перед взвешиванием.","err");
+  }
+  switch(k){
+    case "on":
+      if(st.sc.on){ st.sc.on=false; st.sc.pcs=false; st.sc.sample=null; }
+      else {
+        st.sc.on=true; st.sc.tare=0; st.sc.pcs=false; st.sc.sample=null;
+        st.sc.testUntil = performance.now()+520;      // самодиагностика «888.88»
+        setTimeout(updScale, 560);
+      }
+      break;
+    case "tare":
+      st.sc.tare = gross();
+      msg(st.sc.tare>0 ? "TARE: текущая масса принята за ноль. Если теперь убрать тело с чаши, весы покажут отрицательное значение −m."
+                       : "TARE: чаша пуста — ноль подтверждён.", "ok");
+      break;
+    case "units":
+      st.sc.unit = (st.sc.unit+1) % UNITS.length;
+      break;
+    case "light":
+      st.sc.light = !st.sc.light;
+      break;
+    case "pcs":
+      st.sc.pcs = !st.sc.pcs;
+      st.sc.sample = st.sc.pcs && net()>0 ? net() : null;
+      break;
+  }
+  updScale(); refreshUI();
+}
+function updScale(){
+  const scr=$("#scrTxt"), u=$("#scrUnit"), bg=$("#scrBg"), ind=$("#scrMode"), pan=$("#panObj");
+  if(!st.sc.on){ scr.textContent=""; u.textContent=""; ind.textContent="";
+    bg.setAttribute("fill","#20343d"); scr.setAttribute("fill","#2c434d"); return; }
+  bg.setAttribute("fill", st.sc.light ? "#2f9bde" : "#8fa8a0");
+  if(st.sc.testUntil && performance.now()<st.sc.testUntil){
+    scr.textContent="888.88"; u.textContent=UNITS[st.sc.unit].sym; ind.textContent=""; return; }
+  scr.setAttribute("fill", st.sc.light ? "#0e2430" : "#33443f");
+  const un=UNITS[st.sc.unit];
+  if(st.sc.pcs){
+    ind.textContent="PCS";
+    if(st.sc.sample==null && net()>0) st.sc.sample=net();
+    const n = st.sc.sample ? Math.round(net()/st.sc.sample) : 0;
+    scr.textContent = String(Math.max(0,n)); u.textContent="шт";
+  } else {
+    let val = net()*un.m;
+    if(Math.abs(val)<Math.pow(10,-un.d)/2) val=0;
+    scr.textContent = val.toFixed(un.d).replace(".",",");
+    u.textContent = un.sym; ind.textContent = st.sc.tare!==0 ? "NET→0" : "";
+  }
+  pan.style.display = (st.onScale && st.obj) ? "block" : "none";
+}
+function jitterScale(){
+  const t0=performance.now(), dur=560, base=net();
+  function step(){
+    if(!st.sc.on || st.sc.pcs) return updScale();
+    if(performance.now()-t0 >= dur) { updScale(); return; }
+    const un=UNITS[st.sc.unit];
+    const v=(base + (Math.random()-0.5)*0.06)*un.m;
+    $("#scrTxt").textContent = v.toFixed(un.d).replace(".",",");
+    setTimeout(step, 110);
+  }
+  step();
+}
+function setPan(on){
+  st.onScale=on;
+  const pan=$("#panObj");
+  if(on && st.obj){
+    pan.innerHTML='<g transform="translate(156,66) scale(0.85)">'+objShape(st.obj)+'</g>';
+    $("#btnPan").textContent="Убрать тело с весов";
+    if(st.sc.on){ jitterScale();
+      msg("Тело на чаше. Когда цифры стабилизируются (индикатор ST), запишите массу: Δm = 0,01 г — разрешение этих весов.","ok");
+    } else {
+      msg("Весы выключены: на чаше тело, но дисплей молчащий. Нажмите ON/OFF.","err");
+    }
+  } else {
+    if(pan) pan.innerHTML="";
+    $("#btnPan").textContent="Положить тело на весы";
+  }
+  updScale(); buildRec();
+}
+
+/* вода + мениск: центр (нижний край) точно на yFor(v) */
+function waterD(v){
+  if(v<=0.05) return "";
+  const y=yFor(v), e=Math.min(4, y-52);
+  return `M${XL} ${y-e} Q${XC} ${y+e} ${XR} ${y-e} L${XR} ${Y0-10} Q${XR} ${Y0} ${XR-10} ${Y0} L${XL+10} ${Y0} Q${XL} ${Y0} ${XL} ${Y0-10} Z`;
+}
+function objShape(o, cls){
+  const s=o.size;
+  const inner={
+    kamen:`<path d="M${-s*.5} ${s*.08} Q${-s*.55} ${-s*.38} ${-s*.12} ${-s*.46} Q${s*.35} ${-s*.5} ${s*.5} ${-s*.15} Q${s*.55} ${s*.28} ${s*.2} ${s*.45} Q${-s*.2} ${s*.52} ${-s*.5} ${s*.08} Z" fill="#8a8078" stroke="#5f574f" stroke-width="2"/><circle cx="${-s*.18}" cy="${-s*.2}" r="${s*.1}" fill="#a49a90"/>`,
+    kluch:`<circle cx="${-s*.28}" cy="0" r="${s*.2}" fill="none" stroke="#9aa4ae" stroke-width="${s*.11}"/><rect x="${-s*.1}" y="${-s*.055}" width="${s*.6}" height="${s*.11}" rx="3" fill="#9aa4ae"/><rect x="${s*.32}" y="${s*.02}" width="${s*.09}" height="${s*.16}" rx="2" fill="#9aa4ae"/>`,
+    sharik:`<circle r="${s*.42}" fill="#7fb2d9" fill-opacity="0.9" stroke="#4d7ea6" stroke-width="2"/><circle cx="${-s*.14}" cy="${-s*.16}" r="${s*.11}" fill="#ffffff" opacity="0.85"/>`,
+    bryuso:`<rect x="${-s*.45}" y="${-s*.32}" width="${s*.9}" height="${s*.64}" rx="4" fill="#c89a5b" stroke="#8f6a35" stroke-width="2"/><line x1="${-s*.36}" y1="${-s*.1}" x2="${s*.36}" y2="${-s*.1}" stroke="#a87c42"/><line x1="${-s*.36}" y1="${s*.12}" x2="${s*.36}" y2="${s*.12}" stroke="#a87c42"/>`,
+    kartofel:`<ellipse rx="${s*.48}" ry="${s*.3}" transform="rotate(-14)" fill="#b98d54" stroke="#7c5a2e" stroke-width="2"/><circle cx="${-s*.2}" cy="${-s*.06}" r="2.2" fill="#7c5a2e"/><circle cx="${s*.1}" cy="${s*.08}" r="2.2" fill="#7c5a2e"/><circle cx="${s*.26}" cy="${-s*.1}" r="2.2" fill="#7c5a2e"/>`,
+  }[o.id];
+  return inner;
+}
+function drawObj(y){
+  const o=st.obj; if(!o) return;
+  st.objG.style.display="block";
+  st.objG.innerHTML=`<g transform="translate(${XC},${y})">${objShape(o)}</g>`;
+}
+function objRestY(){
+  const o=st.obj;
+  if(!st.dropped) return 40;
+  return objRestAt(st.water);
+}
+function objRestAt(level){
+  const o=st.obj, half=o.size*0.45;
+  const fully = o.sinks || st.pressed;
+  if(fully) return Y0-4-half;
+  const yc=yFor(level);                    // поверхность
+  return yc + half - 2*half*o.sub;         // под водой доля sub
+}
+function render(){
+  const v=st.water, d=waterD(v);
+  st.waterPath.setAttribute("d", d);
+  st.waterHi.setAttribute("d", v>1?`M${XL+3} ${yFor(v)-3.5} Q${XC} ${yFor(v)+3} ${XR-3} ${yFor(v)-3.5}`:"");
+  let yObj=null;
+  if(st.obj && st.dropped){
+    yObj = (st.objY!=null)? st.objY : objRestY();
+    drawObj(yObj);
+  }
+  if(st.thread) st.thread.style.display =
+    (st.dropped && st.mode==="lower" && yObj!=null) ? "" : "none";
+  if(st.thread && st.dropped && st.mode==="lower" && yObj!=null)
+    st.thread.setAttribute("y2", Math.max(20, yObj - st.obj.size*0.42));
+  const key=document.body.classList.contains("answerkey");
+  st.keyLine.style.display = key&&v>0?"":"none";
+  st.keyLbl.style.display  = key&&v>0?"":"none";
+  if(key&&v>0){const y=yFor(v); st.keyLine.setAttribute("y1",y); st.keyLine.setAttribute("y2",y);
+    st.keyLbl.setAttribute("y",y-4); st.keyLbl.textContent=v.toFixed(0)+" мл";}
+  renderZoom();
+}
+function tweenWater(to,then){
+  const from=st.water, t0=performance.now(), dur=650;
+  cancelAnimationFrame(anim);
+  function step(t){
+    const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3);
+    st.water=from+(to-from)*e; render();
+    if(k<1) anim=requestAnimationFrame(step); else {st.water=to; render(); then&&then();}
+  }
+  anim=requestAnimationFrame(step);
+}
+
+/* ================= УВЕЛИЧЕНИЕ МЕНИСКА ================= */
+function renderZoom(){
+  const svg=$("#zoom"), v=st.water;
+  if(v<=0.05){svg.innerHTML=`<text x="120" y="100" text-anchor="middle" font-size="13" fill="#8b8577">Мензурка пуста — налейте воду</text>`;return;}
+  const top=Math.ceil((v+9)/2)*2, bot=Math.floor((v-9)/2)*2;
+  const H=174, pxml=H/((top-bot)||16);
+  const y=z=> (top-z)*pxml+8;
+  let g="";
+  for(let vv=bot; vv<=top; vv+=2){
+    const big=(vv%10===0);
+    g+=`<line x1="18" y1="${y(vv)}" x2="${big?66:48}" y2="${y(vv)}" stroke="#41505e" stroke-width="${big?2:1.1}"/>`;
+    if(big) g+=`<text x="72" y="${y(vv)+4.5}" font-size="13" font-family="IBM Plex Mono" fill="#41505e">${vv}</text>`;
+  }
+  const yv=y(v), e=Math.min(7, Math.max(3, 9*Math.max(0,Math.min(1, v/120))));
+  g+=`<path d="M8 ${yv-e} Q124 ${yv+e} 240 ${yv-e} L240 186 L8 186 Z" fill="#3b82c4" fill-opacity="0.6" stroke="#2a6ba6" stroke-width="2"/>`;
+  g+=`<line x1="8" y1="${yv}" x2="240" y2="${yv}" stroke="#c0392b" stroke-width="1" stroke-dasharray="2 2"/>`;
+  const key=document.body.classList.contains("answerkey");
+  if(key) g+=`<text x="164" y="${Math.min(182,yv+20)}" text-anchor="middle" font-size="12" fill="#c0392b" font-family="IBM Plex Mono">=${v.toFixed(1)} мл</text>`;
+  g+=`<g opacity="0.9"><circle cx="228" cy="177" r="5" fill="none" stroke="#177a4c" stroke-width="1.6"/><circle cx="228" cy="177" r="1.6" fill="#177a4c"/><line x1="214" y1="183" x2="242" y2="183" stroke="#177a4c" stroke-width="0"/></g>`;
+  svg.innerHTML=g;
+}
+
+/* ================= ИНТЕРФЕЙС ================= */
+function msg(t,cls){ $("#msgs").innerHTML = `<span class="${cls||""}">${t}</span>`; }
+function refreshUI(){
+  const o=st.obj, floating = o && !o.sinks && !st.pressed;
+  const busy = st.dropped || st.broken;
+  $("#floatHint").style.display = (floating&&st.dropped)?"block":"none";
+  $("#btnPress").style.display  = floating?"":"none";
+  $("#btnLower").disabled = !o || busy;
+  $("#btnThrow").disabled = !o || busy;
+  $("#pour").disabled    = busy;
+  $("#btnSave").disabled = !(st.dropped && !floating && !st.broken);
+  $("#btnPan").disabled = !o || st.dropped;
+  calcV();
+  render();
+}
+function keyMode(){ return document.body.classList.contains("answerkey"); }
+function calcV(){
+  const a=pf("#inV1"), b=pf("#inV2");
+  $("#calcV").textContent = (isFinite(a)&&isFinite(b)) ? (+(b-a).toFixed(2)) : "—";
+  buildRec();
+}
+/* --- запись результата по конвенции ЕГЭ/ОГЭ --- */
+function clearReads(){ ["inV1","inD1","inV2","inD2","inM","inDM"].forEach(id=>{const el=$("#"+id); if(el) el.value="";}); $("#calcV").textContent="—"; buildRec(); }
+const ЦЕНА = 2; // цена деления мензурки, мл
+function roundUpSig(x){
+  if(!(x>0)) return 0;
+  const p = Math.pow(10, Math.floor(Math.log10(x)));
+  return Math.ceil(x/p - 1e-9)*p;          // одна значащая, вверх
+}
+function decs(x){ return x>=1 ? 0 : (x>=0.1 ? 1 : 2); }
+function fmtNum(x,d){ return x.toFixed(d).replace(".",","); }
+function identify(rho){
+  let best=null;
+  SUBSTANCES.forEach(([n,r])=>{ const dd=Math.abs(rho-r)/r; if(!best||dd<best[2]) best=[n,r,dd]; });
+  return best[2]<=0.12 ? best[0] : "не опознано";
+}
+function buildRec(){
+  const a=pf("#inV1"), da=pf("#inD1"), b=pf("#inV2"), db=pf("#inD2"), m=pf("#inM"), dm=pf("#inDM");
+  const el=$("#fmt"); el.classList.remove("badrec");
+  if(!isFinite(a)||!isFinite(b)||b<=a){ el.textContent="Запись появится, когда будут вписаны V₁ и V₂ (V₂ > V₁)."; return null; }
+  if(!isFinite(da)||da<=0||!isFinite(db)||db<=0){ el.textContent="Впишите абсолютные погрешности ΔV₁ и ΔV₂ каждого прямого измерения (в мл)."; return null; }
+  const V=b-a, rel=da/a+db/b, dV=roundUpSig(V*rel), eps=Math.round(rel*100);
+  if(!(dV>0)){ el.classList.add("badrec"); el.textContent="V = (0 ± 0): ΔV округлилась до нуля — неверные погрешности или V."; return null; }
+  const vd = dV>=1 ? String(Math.round(V)) : V.toFixed(decs(dV)).replace(".",",");
+  const lines = [
+    `V₁ = (${fmtNum(a,decs(da))} ± ${fmtNum(da,decs(da))}) мл   V₂ = (${fmtNum(b,decs(db))} ± ${fmtNum(db,decs(db))}) мл`,
+    `V = (${vd} ± ${fmtNum(dV,decs(dV))}) см³   ε(V) ≈ ${eps}%`
+  ];
+  const hasM=isFinite(m)&&m>0, hasDM=isFinite(dm)&&dm>0;
+  let rho=null, mTxt=null;
+  if(hasM||hasDM){
+    if(!(hasM&&hasDM)) lines.push("Для плотности допишите и значение m, и погрешность Δm.");
+    else {
+      const r=m/V, epsR=dm/m*100+rel*100, dR=roundUpSig(r*epsR/100), rd=decs(dR), nm=identify(r);
+      const rs=r.toFixed(rd).replace(".",",");
+      rho={ txt:`ρ = (${rs} ± ${fmtNum(dR,rd)}) г/см³ → ${nm}`, epsR:Math.round(epsR), val:+rs.replace(",",".") };
+      lines.push(`m = (${fmtNum(m,decs(dm))} ± ${fmtNum(dm,decs(dm))}) г   ρ = (${rs} ± ${fmtNum(dR,rd)}) г/см³   ε(ρ) ≈ ${Math.round(epsR)}% → ${nm}`);
+      if(Math.abs(dm-РАЗРЕШ_ВЕСОВ)>=0.0005) el.classList.add("badrec");
+    }
+  }
+  el.textContent = lines.join("\n");
+  if(hasM) mTxt = fmtNum(m, hasDM?decs(dm):2);
+  const dOK = Math.abs(da-ЦЕНА)<0.01 && Math.abs(db-ЦЕНА)<0.01;
+  if(!dOK) el.classList.add("badrec");
+  const dOKm = hasM&&hasDM ? Math.abs(dm-РАЗРЕШ_ВЕСОВ)<0.0005 : null;
+  return {V, dV, eps, dOK, rec:`V = (${vd} ± ${fmtNum(dV,decs(dV))}) см³; ε≈${eps}%`,
+          mTxt, rhoTxt: rho?rho.txt:null, dOKm, hasM};
+}
+function buildItems(){
+  $("#items").innerHTML = OBJECTS.map(o=>`
+    <button class="item" data-id="${o.id}">
+      <svg viewBox="0 0 34 34" width="34" height="34">${o.icon}</svg>
+      <span>${o.name}<span class="tv">V = ${o.v} см³ ${o.sinks?"":"(плавает!)"}</span></span>
+    </button>`).join("");
+  document.querySelectorAll(".item").forEach(b=>{
+    b.onclick=()=>{
+      if(st.dropped) return msg("Сначала освободите мензурку (кнопка «Слить воду»).","err");
+      st.obj=OBJECTS.find(o=>o.id===b.dataset.id); st.pressed=false;
+      if(st.onScale) setPan(false);
+      document.querySelectorAll(".item").forEach(x=>x.classList.toggle("sel",x===b));
+      msg("Тело «"+st.obj.name+"» на столе. Опустите его в мензурку на нити (или нажмите «Бросить» — и увидите, чем это кончается).");
+      refreshUI();
+    };
+  });
+}
+function startMeasure(mode){
+  if(!st.obj) return msg("Сначала выберите тело слева.","err");
+  const v1=+$("#pour").value;
+  if(v1+st.obj.v>150){ msg("! Мензурка переполнится: уменьшите V₁ ползунком (V₁ + Vтела ≤ 150 мл).","err"); return; }
+  st.v1=v1; st.dropped=true; st.mode=mode;
+  if(st.onScale) setPan(false);
+  const rise = st.obj.sinks ? st.obj.v : st.obj.v*st.obj.sub;
+  const finalLevel = v1+rise;
+  const fromY=18, toY=objRestAt(finalLevel);
+  if(mode==="throw"){
+    animateFall(fromY,toY,v1,finalLevel,300,true, shatter);
+  } else {
+    animateFall(fromY,toY,v1,finalLevel,1400,false, afterLower);
+  }
+  refreshUI();
+}
+function animateFall(fromY,toY,fromV,toV,dur,accel,then){
+  const t0=performance.now(); cancelAnimationFrame(anim);
+  function step(t){
+    const k=Math.min(1,(t-t0)/dur);
+    const e = accel ? k*k : 1-Math.pow(1-k,3);
+    st.water=fromV+(toV-fromV)*e; st.objY=fromY+(toY-fromY)*e; render();
+    if(k<1) anim=requestAnimationFrame(step);
+    else { st.water=toV; st.objY=null; render(); then&&then(); }
+  }
+  anim=requestAnimationFrame(step);
+}
+function afterLower(){
+  if(!st.obj.sinks){
+    msg("Тело на нити всплыло и не погружено целиком — объём корректно не снять. Нажмите «Погрузить целиком иглой».","err");
+  } else {
+    ["inV2","inD2"].forEach(id=>$("#"+id).value="");
+    msg("Тело спокойно лежит на дне (на нити). Впишите V₂ и его погрешность ΔV₂ по шкале — V₁ вы записали заранее.","ok");
+  }
+  refreshUI();
+}
+function shatter(){
+  st.broken=true; st.mode="broken";
+  cancelAnimationFrame(anim);
+  $("#cracks").style.display=""; $("#drip").style.display=""; $("#puddle").style.display="";
+  $("#btnSave").disabled=true; clearReads();
+  msg("БУМ! Брошенный камень разбил дно мензурки — вода вытекает, измерение сорвано. Стекло тонкостенное: тело всегда опускают на нити плавно. Нажмите «Слить воду, убрать тело», чтобы взять целую мензурку.","err");
+  leak();
+  refreshUI();
+}
+function leak(){
+  const from=st.water, t0=performance.now(), dur=5200;
+  function step(t){
+    if(!st.broken) return;
+    const k=Math.min(1,(t-t0)/dur);
+    st.water=Math.max(0, from*(1-k*k));
+    $("#puddle").setAttribute("rx", Math.min(48, 16+(from-st.water)*0.24).toFixed(1));
+    if(k>=0.98) $("#drip").style.display="none";
+    render();
+    if(k<1) requestAnimationFrame(step);
+    else msg("Вся вода вытекла. Измерьте объём заново: возьмите целую мензурку и опустите тело на нити.","err");
+  }
+  requestAnimationFrame(step);
+}
+function onPress(){
+  if(!st.obj||!st.dropped) return;
+  st.pressed=true;
+  tweenWater(st.v1+st.obj.v, ()=>{ msg("Тело полностью погружено иглой (объём иглы ничтожно мал; нить почти не вытесняет воду). Снимайте V₂ и его погрешность.","ok"); $("#inV2").value=""; $("#btnPress").style.display="none"; refreshUI(); });
+}
+function onReset(){
+  cancelAnimationFrame(anim);
+  const wasBroken=st.broken;
+  st.dropped=false; st.pressed=false; st.v1=null; st.broken=false; st.mode=null; st.objY=null;
+  st.objG.style.display="none";
+  ["cracks","drip","puddle"].forEach(id=>{ const el=$("#"+id); if(el) el.style.display="none"; });
+  st.thread.style.display="none";
+  $("#pour").disabled=false;
+  st.water=+$("#pour").value;
+  clearReads();
+  msg(wasBroken ? "Взяли целую мензурку. Помните: тело опускают на нити, а не бросают!" : "Мензурка освобождена.");
+  refreshUI();
+}
+
+/* ================= ОТЧЁТ ================= */
+const rows=[];
+function onSave(){
+  if(!(st.dropped && st.obj)) return;
+  if(st.broken) return msg("Мензурка разбита — сохранение невозможно. Возьмите целую.","err");
+  const a=pf("#inV1"), b=pf("#inV2");
+  if(!isFinite(a)||!isFinite(b)) return msg("Впишите оба показания со шкалы мензурки.","err");
+  const r=buildRec();
+  if(!r) return msg("Впишите абсолютные погрешности ΔV₁ и ΔV₂ — прямо в строках результата, формат «(значение ± погрешность)».","err");
+  if(rows.some(x=>x.id===st.obj.id)) return msg("Это тело уже есть в отчёте — возьмите другое.","err");
+  const okA=Math.abs(a-st.v1)<0.01, okB=Math.abs(b-(st.v1+st.obj.v))<0.01;
+  const V=+(b-a).toFixed(2), dVr=Math.abs(V-st.obj.v), eps=st.obj.v?+(100*dVr/st.obj.v).toFixed(1):0;
+  const mTrue=+(st.obj.rho*st.obj.v).toFixed(1);
+  const hasM=isFinite(pf("#inM"));
+  const okM=!hasM || Math.abs(pf("#inM")-mTrue)<0.05;
+  rows.push({id:st.obj.id, name:st.obj.name, a,b,V,vt:st.obj.v,dV:dVr,eps,rec:r.rec,dok:r.dOK,
+               mTxt:r.mTxt, rhoTxt:(r.dOKm===false && hasM && okM) ? r.rhoTxt+" ⚠Δm" : r.rhoTxt, matOk:(r.dOKm!==false)});
+  renderRows();
+  let m = okA&&okB&&okM ? "✔ Измерение сохранено, показания сняты точно." :
+     "⚠ Сохранено, но часть показаний не совпадает с приборами (см. ε отсчёта и ρ).";
+  if(!r.dOK) m += " Напоминание: ΔV₁ = ΔV₂ = 2 мл (цена деления мензурки).";
+  if(hasM&&r.dOKm===false) m += " Напоминание: Δm = 0,01 г (разрешение электронных весов).";
+  msg(m, (okA&&okB&&okM&&r.dOK&&(r.dOKm!==false))?"ok":"err");
+}
+function renderRows(){
+  $("#rtab").innerHTML = rows.map((r,i)=>`<tr>
+   <td>${i+1}</td><td class="l">${r.name}</td><td class="mono">${r.a}</td><td class="mono">${r.b}</td>
+   <td class="mono"><b>${r.V}</b></td>
+   <td class="mono fs12" style="color:${r.dok?"#181b21":"#b23b2e"}">${r.rec}${r.dok?"":" ⚠Δ"}</td>
+   <td class="mono">${r.vt}</td><td class="mono">${r.dV}</td>
+   <td class="mono" style="color:${r.eps===0?"#177a4c":"#b23b2e"}">${r.eps}% ${r.eps===0?"✔":""}</td>
+   <td class="mono">${r.mTxt||"—"}</td>
+   <td class="mono fs12" style="color:${r.matOk===false?"#b23b2e":"#181b21"}">${r.rhoTxt||"—"}</td>
+   <td><button class="btn ghost" style="padding:2px 8px" onclick="delRow(${i})">✕</button></td></tr>`).join("");
+  $("#rempty").style.display = rows.length?"none":"block";
+  conclusion();
+}
+function delRow(i){ rows.splice(i,1); renderRows(); }
+function conclusion(){
+  const box=$("#conclBox");
+  if(!rows.length){ box.textContent="Сделайте хотя бы одно измерение — здесь появится вывод о точности объёмного метода."; return; }
+  const meanE=rows.reduce((s,r)=>s+r.eps,0)/rows.length;
+  const big=rows.reduce((m,r)=>r.V>m.V?r:m,rows[0]);
+  const sml=rows.reduce((m,r)=>r.V<m.V?r:m,rows[0]);
+  const n=rows.length, nw = n===1?"1 тело":(n<5?(n)+" тела":n+" тел");
+  const dens = rows.filter(r=>r.rhoTxt);
+  const dline = dens.length ? `
+• По формуле ρ = m/V и таблице плотностей опознаны вещества: ${dens.map(r=>r.name+" "+r.rhoTxt).join("; ")}` : "";
+  box.textContent =
+`Вывод: в ходе виртуальной лабораторной работы я измерил(а) объём ${nw} неправильной формы объёмным методом (методом вытеснения воды) по формуле V = V₂ − V₁.
+• Наибольший объём — ${big.name}: ${big.vt} см³; наименьший — ${sml.name}: ${sml.vt} см³.
+• Средняя относительная погрешность снятия показаний: ${meanE.toFixed(1)} %${meanE===0?" — показания снимались точно по шкале.":" — в основном из-за неточного отсчёта по шкале и мениску."}
+• Точность метода ограничена ценой деления мензурки (2 мл); для уменьшения погрешности берут мензурку с меньшей ценой деления и тело большего объёма.
+• Плавающие тела (дерево, пробка) требуют полного погружения иглой или утяжелителем — иначе измеренный объём меньше истинного.
+• Тело в мензурку опускают на нити, плавно: брошенный камень разбивает тонкое стекло мензурки, вода вытекает и работа срывается.
+• Погрешность прямого измерения принята равной цене деления / разрешению прибора (для мензурки ΔV = 2 мл, для электронных весов Δm = 0,01 г); результат записан в формате ЕГЭ/ОГЭ: X = (X ± ΔX) ед., в косвенных измерениях относительные погрешности складываются, а Δ округляется до одной значащей цифры.${dline}`;
+}
+
+/* ================= ЗАПУСК ================= */
+buildGrad(); buildScale(); buildItems();
+$("#pour").addEventListener("input",e=>{
+  $("#pourLbl").textContent = e.target.value+" мл";
+  if(!st.dropped){ st.water=+e.target.value; render(); }
+});
+$("#btnLower").onclick=()=>startMeasure("lower");
+$("#btnThrow").onclick=()=>startMeasure("throw");
+$("#btnPress").onclick=onPress;
+$("#btnReset").onclick=onReset;
+$("#btnSave").onclick=onSave;
+$("#btnClear").onclick=()=>{ rows.length=0; renderRows(); };
+$("#btnKey").onclick=()=>{ document.body.classList.toggle("answerkey"); refreshUI(); };
+$("#inV1").addEventListener("input",calcV);
+$("#inV2").addEventListener("input",calcV);
+$("#inD1").addEventListener("input",buildRec);
+$("#inD2").addEventListener("input",buildRec);
+$("#inM").addEventListener("input",buildRec);
+$("#inDM").addEventListener("input",buildRec);
+$("#btnPan").onclick=()=>{ if(!st.obj) return msg("Сначала выберите тело.","err"); if(st.dropped) return msg("Тело уже в мензурке — сначала освободите его.","err"); setPan(!st.onScale); };
+$("#pourLbl").textContent=$("#pour").value+" мл";
+st.water=+$("#pour").value;
+refreshUI(); render();
+</script>
+</body>
+</html>
